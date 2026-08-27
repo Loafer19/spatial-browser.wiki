@@ -40,10 +40,20 @@ Heuristic article extract → single-column view (Light / Sepia / Dark from Sett
 
 ## Ad / tracker blocking
 
-- **Domain blocklist**, not a full EasyList/uBlock engine: every resource request’s host is checked; matching requests are canceled
-- Baseline: [Peter Lowe’s ad-server list](https://pgl.yoyo.org/adservers/) (~3500 domains), compiled into the binary (`blocked_domains.txt`) — no runtime download
-- On by default; toggle + **extra blocked hosts** in Settings (`Ctrl+,`)
-- Does **not** do cosmetic filtering (hiding empty ad slots in the page layout)
+Settings → **Blocking** tab (`Ctrl+,`):
+
+- **Content filtering** master switch
+- **Filter lists** (subscription rows): Peter Lowe hosts; **EasyList** / **EasyPrivacy** (Brave `adblock` network engine)
+- **Custom hosts** add/remove
+- **Advanced**: network / cosmetic / scriptlets — all three live (scriptlets **Off** by default)
+
+**Network:** EasyList-syntax rules cancel matching resource requests (plus optional Peter Lowe host list + custom hosts).
+
+**Cosmetic:** on document-start, injects `{display:none!important}` for URL-specific hide selectors.
+
+**Scriptlets:** optional `##+js(...)` inject from a vendored classic uBO `scriptlets.js` (experimental; can break sites). Generic class/id cosmetic follow-up still ahead.
+
+List files: `~/.config/spatial-browser/filters/` (`easylist.txt`, `easyprivacy.txt`, `scriptlets.js` — seeded from the bundle on first run).
 
 ## Clean URLs
 
