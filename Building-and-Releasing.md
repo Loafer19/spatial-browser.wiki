@@ -9,7 +9,7 @@ Keep these in sync:
 - `.github/workflows/ci.yml` / `release.yml` → `CEF_VERSION`
 - README / `scripts/bundle.sh` comments for `cargo install cef --version …`
 
-Current (v0.7): **151.8.0+151.3.24**.
+Pinned CEF: **154.5.0+154.0.34**.
 
 Refresh local binaries after a bump:
 
@@ -19,6 +19,16 @@ cargo install export-cef-dir --version "$CEF_VERSION" --locked --root ~/.local/s
 ~/.local/share/cargo-cef-tools/bin/export-cef-dir --force ~/.local/share/cef
 ```
 
+## Checks (same as CI)
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -j 2 -- -D warnings
+cargo test --workspace -j 2
+```
+
+`-j 2` keeps rustc under ~8 GB on a 16 GB machine. Formatting-only commits go in `.git-blame-ignore-revs` (`git config blame.ignoreRevsFile .git-blame-ignore-revs` once per clone).
+
 ## Local bundle
 
 ```sh
@@ -27,18 +37,19 @@ cargo install export-cef-dir --version "$CEF_VERSION" --locked --root ~/.local/s
 ./scripts/install.sh             # ~/.local/share/applications/…desktop
 ```
 
-`bundle-cef-app` must be on `PATH` (from the cargo-cef-tools install). `TMPDIR` may need a large disk — CEF’s dependency tree overflows small `/tmp` tmpfs.
+`bundle-cef-app` must be on `PATH` (from the cargo-cef-tools install). To try a CEF bump side by side, install tools and distribution to separate dirs and point the build at them: `CEF_PATH=~/.local/share/cef-<ver> CEF_TOOLS=~/.local/share/cargo-cef-tools-<ver> ./scripts/bundle.sh compositor`. `TMPDIR` may need a large disk — CEF’s dependency tree overflows small `/tmp` tmpfs.
 
 ## Release
 
-Pushing a version tag triggers GitHub Actions:
+1. Bump `version` in `crates/compositor/Cargo.toml` and `crates/cef-bridge/Cargo.toml` (and `Cargo.lock`), add a section to `CHANGELOG.md`, merge to `master`.
+2. Push a version tag from that commit; GitHub Actions does the rest:
 
 ```sh
-git tag v0.7.0
-git push origin v0.7.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
-Workflow builds, bundles, and attaches `spatial-browser-linux-x86_64.tar.gz` to the GitHub Release. Edit the release body afterward if auto-notes are too thin (match the style of prior tags).
+Workflow builds, bundles, and attaches `spatial-browser-linux-x86_64.tar.gz` to the GitHub Release. Crate versions track the release tag since v0.9.0 (earlier tags shipped `0.1.0` crates). Paste the matching `CHANGELOG.md` section into the release body afterward if auto-notes are too thin (match the style of prior tags).
 
 ## License
 
